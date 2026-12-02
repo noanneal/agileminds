@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Rule from '../components/Rule.astro';
+import Close from '../components/Close.astro';
+import { SITE } from '../site.config.mjs';
+import { ACCESSIBILITY } from '../data/content.mjs';
+---
+<Base title="Accessibility Statement">
+  <section class="section first">
+    <Rule label={`Last updated: ${ACCESSIBILITY.updated}`} />
+    <h1 class="d d--h1 in">Accessibility <em>Statement</em></h1>
+    <div class="prose text">
+      <p>{ACCESSIBILITY.intro}</p>
+      <h2>Our accessibility efforts</h2>
+      <p>{ACCESSIBILITY.efforts}</p>
+      <ul>{ACCESSIBILITY.checks.map((check) => <li>{check}</li>)}</ul>
+      <p>{ACCESSIBILITY.limits}</p>
+      <h2>Feedback</h2>
+      <p>{ACCESSIBILITY.contact}</p>
+      <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p>{ACCESSIBILITY.close}</p>
+    </div>
+  </section>
+  <Close />
+</Base>
+
+<style>
+  .first {
+    padding-top: max(28px, calc(var(--u) * 56));
+  }
+
+  h1 {
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .text {
+    max-width: 720px;
+    margin: max(36px, calc(var(--u) * 72)) 0 0 calc(var(--u) * 400);
+  }
+
+  @media (max-width: 860px) {
+    .text {
+      margin-left: 0;
+    }
+  }
+</style>

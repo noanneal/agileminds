@@ -1,0 +1,294 @@
+---
+// One case study, rendered on request from the NOAN asset whose title makes this address.
+import Base from '../../layouts/Base.astro';
+import Rule from '../../components/Rule.astro';
+import Stars from '../../components/Stars.astro';
+import Aperture from '../../components/Aperture.astro';
+import Close from '../../components/Close.astro';
+import { caseStudyParts, titleHtml } from '../../lib/entries.mjs';
+import { renderMarkdown } from '../../lib/markdown.mjs';
+import { getCaseStudies, keepBriefly } from '../../lib/noan.mjs';
+import { APPROACH } from '../../data/content.mjs';
+
+export const prerender = false;
+
+const studies = await getCaseStudies();
+const study = studies.find((item) => item.slug === Astro.params.slug);
+if (study) keepBriefly(Astro.response);
+else Astro.response.status = 404;
+
+const parts = study ? caseStudyParts(study.text) : { facts: [], intro: '', sections: [] };
+const client = parts.facts.find((fact) => /^client$/i.test(fact.label))?.value ?? '';
+const others = studies.filter((item) => item !== study).slice(0, 3);
+
+// The team is not written in the text: it is the disciplines the asset is tagged with. It follows the first section.
+const team = study?.disciplines ?? [];
+const blocks = parts.sections.map((section) => ({ kind: 'text', ...section }));
+if (team.length) blocks.splice(Math.min(1, blocks.length), 0, { kind: 'team', title: 'The team' });
+const count = (i) => `${String(i + 1).padStart(2, '0')} / ${String(blocks.length).padStart(2, '0')}`;
+---
+{study ? (
+  <Base title={study.name} description={study.summary || undefined} hide={study.sample}>
+    <header class="head">
+      <div class="rule__top label">
+        <a class="head__back" href="/case-studies"><i class="ix ix--left" aria-hidden="true"></i>Case studies</a>
+        <span>{study.sample && 'Sample · '}{client}</span>
+      </div>
+      <div class="head__main">
+        <div class="head__text">
+          <h1 class="d d--block head__h in" set:html={titleHtml(study.title)} />
+          {team.length > 0 && (
+            <p class="head__team">
+              <Stars disciplines={team} size="46px" />
+              <span><span class="label">The team we assembled</span><span class="soft">{team.map((d) => d.name).join(', ')}</span></span>
+            </p>
+          )}
+        </div>
+        <Aperture class="head__lens" image={`/lens/${team[0]?.glass ?? 'purple'}.jpg`} label="A kaleidoscope view in colored glass" size="max(240px, calc(var(--u) * 480))" index />
+      </div>
+      {parts.facts.length > 0 && (
+        <dl class="facts" style={`--n:${Math.min(parts.facts.length, 4)}`}>
+          {parts.facts.map((fact) => <div><dt class="label">{fact.label}</dt><dd class="d">{fact.value}</dd></div>)}
+        </dl>
+      )}
+    </header>
+
+    {parts.intro && <section class="section"><div class="prose case" set:html={renderMarkdown(parts.intro)} /></section>}
+
+    {blocks.map((block, i) => (
+      <section class="section" aria-label={block.title}>
+        <Rule label={block.title} count={count(i)} at={(i + 1) / (blocks.length + 1)} />
+        {block.kind === 'team' ? (
+          <div class="split">
+            <div class="split__a">
+              <h2 class="d d--h2">The right team <em>for the milestone</em></h2>
+              <p class="soft">{APPROACH.kaleidoscope}</p>
+              <a class="tick" href="/collective">Meet the Collective</a>
+            </div>
+            <div class="split__b rows">
+              {team.map((d) => (
+                <a class="row" href={`/services#${d.slug}`}>
+                  <Stars disciplines={[d]} />
+                  <span class="row__t">{d.name}</span>
+                  <span class="row__m">{d.persona}</span>
+                  <i class="ix ix--left" aria-hidden="true"></i>
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div class="prose case" set:html={renderMarkdown(block.text)} />
+        )}
+      </section>
+    ))}
+
+    {others.length > 0 && (
+      <section class="section" aria-label="More case studies">
+        <Rule label="More case studies" href="/case-studies" link="All case studies" />
+        <div class="rows rows--wide more">
+          {others.map((item) => (
+            <a class="row" href={`/case-studies/${item.slug}`}>
+              <Stars disciplines={item.disciplines} />
+              <span class="row__t">{item.name}</span>
+              <span class="row__m">{caseStudyParts(item.text).facts.find((fact) => /^we worked with$/i.test(fact.label))?.value}</span>
+              <i class="ix ix--left" aria-hidden="true"></i>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <Close />
+  </Base>
+) : (
+  <Base title="Not found" hide>
+    <section class="section">
+      <Rule label="Case studies" />
+      <h1 class="d d--h1 missing">This case study <em>is not here</em></h1>
+      <p class="soft missing__p">It may have been renamed or taken down. <a class="tick" href="/case-studies">All case studies</a></p>
+    </section>
+    <Close />
+  </Base>
+)}
+
+<style>
+  .head {
+    padding: max(18px, calc(var(--u) * 26)) var(--pad) 0;
+  }
+
+  .head__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .head__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: max(28px, calc(var(--u) * 56));
+  }
+
+  .head__text {
+    display: flex;
+    flex-direction: column;
+    gap: max(24px, calc(var(--u) * 40));
+    width: calc(var(--u) * 840);
+  }
+
+  .head__h {
+    font-size: max(42px, calc(var(--u) * 92));
+    line-height: 0.99;
+    letter-spacing: -0.035em;
+  }
+
+  .head__team {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .head__team > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .head__lens {
+    margin-right: calc(var(--u) * 6);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    gap: 28px max(20px, calc(var(--u) * 40));
+    margin-top: max(40px, calc(var(--u) * 76));
+  }
+
+  .facts div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .facts dd {
+    font-size: max(20px, calc(var(--u) * 25));
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+  }
+
+  .case {
+    margin-top: max(36px, calc(var(--u) * 64));
+    padding-left: calc(var(--u) * 500);
+  }
+
+  .case > :global(*) {
+    max-width: 720px;
+  }
+
+  .case > :global(.figures),
+  .case > :global(.pull),
+  .case > :global(.pull + p),
+  .case > :global(ol) {
+    max-width: none;
+    margin-left: calc(var(--u) * -500);
+  }
+
+  .case > :global(.pull) {
+    max-width: calc(var(--u) * 1240);
+    margin-top: 1.4em;
+    font-size: max(32px, calc(var(--u) * 64));
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+
+  .case > :global(.pull + p) {
+    font-size: 15px;
+    color: var(--soft);
+  }
+
+  .case > :global(.figures) {
+    margin-top: 0;
+  }
+
+  .case > :global(ol) {
+    margin-top: calc(var(--u) * -24);
+  }
+
+  .case > :global(ol > li) {
+    padding: max(22px, calc(var(--u) * 34)) 0 max(22px, calc(var(--u) * 34)) calc(var(--u) * 500);
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: max(26px, calc(var(--u) * 46));
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .case > :global(ol > li)::before {
+    top: calc(max(22px, calc(var(--u) * 34)) + 0.5em);
+  }
+
+  .case > :global(ol > li em) {
+    color: var(--violet);
+  }
+
+  .more {
+    margin-top: max(24px, calc(var(--u) * 40));
+  }
+
+  .missing {
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .missing__p {
+    margin-top: 28px;
+    line-height: 2;
+  }
+
+  @media (max-width: 860px) {
+    .head__main {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .head__text {
+      width: auto;
+    }
+
+    .head__lens {
+      align-self: center;
+    }
+
+    .head__team {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .case,
+    .case > :global(ol > li) {
+      padding-left: 0;
+    }
+
+    .case > :global(.figures),
+    .case > :global(.pull),
+    .case > :global(.pull + p),
+    .case > :global(ol) {
+      margin-left: 0;
+    }
+
+    .case > :global(ol > li) {
+      padding-left: 44px;
+    }
+  }
+</style>

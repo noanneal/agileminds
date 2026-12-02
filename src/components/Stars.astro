@@ -1,0 +1,9 @@
+---
+// The glass stars of one or more disciplines, overlapping the way the shapes in the logo do.
+const { disciplines = [], size } = Astro.props;
+---
+{disciplines.length > 0 && (
+  <span class:list={['stars', { 'stars--one': disciplines.length === 1 }]} style={size ? `--star:${size}` : undefined} aria-hidden="true">
+    {disciplines.map((d) => <img src={`/glass/${d.glass}.png`} alt="" width="320" height="320" loading="lazy" />)}
+  </span>
+)}

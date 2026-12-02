@@ -1,0 +1,81 @@
+---
+import Action from './Action.astro';
+import { SITE } from '../site.config.mjs';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href) => path === href || path.startsWith(`${href}/`);
+---
+<header class="nav">
+  <a class="nav__logo" href="/" aria-label={`${SITE.name}, home`}><img src="/img/logo.png" alt={SITE.name} width="693" height="140" /></a>
+  <nav class="nav__links" aria-label="Main">
+    {SITE.nav.map((link) => (
+      <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}<i class="ix ix--up ix--sm" aria-hidden="true"></i></a>
+    ))}
+  </nav>
+  <Action href={SITE.action.href} label={SITE.action.label} />
+</header>
+
+<style>
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 28px;
+    padding: 30px var(--pad);
+  }
+
+  .nav__logo img {
+    height: 38px;
+    width: auto;
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: flex-start;
+    gap: max(18px, calc(var(--u) * 36));
+    padding-top: 14px;
+    font-size: 15px;
+  }
+
+  .nav__links a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .nav__links .ix {
+    opacity: 0;
+  }
+
+  .nav__links a[aria-current] .ix {
+    opacity: 1;
+  }
+
+  @media (max-width: 860px) {
+    .nav {
+      flex-wrap: wrap;
+      padding-top: 20px;
+      padding-bottom: 8px;
+    }
+
+    .nav__logo img {
+      height: 32px;
+    }
+
+    .nav__links {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      gap: 0;
+      padding-top: 6px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .nav__links a {
+      min-height: 44px;
+      justify-content: center;
+    }
+  }
+</style>

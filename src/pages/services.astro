@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Rule from '../components/Rule.astro';
+import Stars from '../components/Stars.astro';
+import Close from '../components/Close.astro';
+import { DISCIPLINES } from '../site.config.mjs';
+
+const count = (i) => `${String(i + 1).padStart(2, '0')} / ${String(DISCIPLINES.length).padStart(2, '0')}`;
+---
+<Base title="Services" description="Nine disciplines, assembled into one team for your milestone: media relations, executive, corporate and financial communications, crisis, content, social, speaking and author publicity.">
+  <header class="top">
+    <h1 class="d top__h in">Our <em>services</em></h1>
+    <p class="soft top__side">We do not force you into a rigid template. Instead, we assemble a custom team of storytellers, content creators, media strategists, and corporate communicators mapped directly to your operational milestones.</p>
+  </header>
+
+  <nav class="jump" aria-label="Disciplines">
+    {DISCIPLINES.map((d) => <a href={`#${d.slug}`}><img src={`/glass/${d.glass}.png`} alt="" width="320" height="320" /><span>{d.short}</span></a>)}
+  </nav>
+
+  {DISCIPLINES.map((d, i) => (
+    <section class="section svc" id={d.slug} aria-labelledby={`h-${d.slug}`}>
+      <Rule label={d.short} count={count(i)} at={(i + 0.5) / DISCIPLINES.length} />
+      <div class="split">
+        <div class="split__a">
+          <Stars disciplines={[d]} size="46px" />
+          <h2 class="d d--h2" id={`h-${d.slug}`}>{d.long ?? d.name}</h2>
+          {d.persona && <p class="small quiet">In the Collective: <a class="inlink" href="/collective">{d.persona}</a></p>}
+        </div>
+        <div class="split__b prose offers">
+          <ul>{d.offers.map((offer) => <li>{offer}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <Close />
+</Base>
+
+<style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding: max(28px, calc(var(--u) * 56)) var(--pad) 0;
+  }
+
+  .top__h {
+    font-size: max(64px, calc(var(--u) * 184));
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+
+  .top__side {
+    width: max(280px, calc(var(--u) * 470));
+    margin-bottom: 14px;
+    font-size: clamp(16px, calc(var(--u) * 19), 21px);
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px max(10px, calc(var(--u) * 22));
+    padding: max(36px, calc(var(--u) * 72)) var(--pad) 0;
+  }
+
+  .jump a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 44px;
+    padding: 4px 2px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  .jump a:hover {
+    color: var(--ink);
+  }
+
+  .jump img {
+    width: 30px;
+    mix-blend-mode: multiply;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .jump a:hover img {
+    transform: rotate(45deg);
+  }
+
+  .svc {
+    padding-top: max(64px, calc(var(--u) * 104));
+  }
+
+  .svc .split__a {
+    width: max(260px, calc(var(--u) * 500));
+    gap: 22px;
+  }
+
+  .offers {
+    margin-top: 6px;
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .top__side,
+    .svc .split__a {
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jump img {
+      transition: none;
+    }
+  }
+</style>

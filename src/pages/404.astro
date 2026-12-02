@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Rule from '../components/Rule.astro';
+import Close from '../components/Close.astro';
+---
+<Base title="Not found" hide>
+  <section class="section first">
+    <Rule label="404" />
+    <h1 class="d d--h1 in">This page is <em>out of focus.</em></h1>
+    <p class="soft">It may have moved or never existed. <a class="tick" href="/">Back to the home page</a></p>
+  </section>
+  <Close />
+</Base>
+
+<style>
+  .first {
+    padding-top: max(28px, calc(var(--u) * 56));
+  }
+
+  h1 {
+    margin: max(36px, calc(var(--u) * 64)) 0 28px;
+  }
+
+  p {
+    line-height: 2;
+  }
+</style>

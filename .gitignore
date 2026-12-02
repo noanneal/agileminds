@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.astro/
+.netlify
+.DS_Store
+shots/

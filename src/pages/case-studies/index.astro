@@ -1,0 +1,120 @@
+---
+// Case studies. Rendered on request, so an asset tagged in NOAN shows here without a deploy.
+import Base from '../../layouts/Base.astro';
+import Rule from '../../components/Rule.astro';
+import Stars from '../../components/Stars.astro';
+import Close from '../../components/Close.astro';
+import { caseStudyParts } from '../../lib/entries.mjs';
+import { getCaseStudies, keepBriefly } from '../../lib/noan.mjs';
+import { APPROACH } from '../../data/content.mjs';
+
+export const prerender = false;
+
+const studies = await getCaseStudies();
+keepBriefly(Astro.response);
+
+const sample = studies.some((study) => study.sample);
+const who = (study) => {
+  const facts = caseStudyParts(study.text).facts;
+  return (facts.find((fact) => /^we worked with$/i.test(fact.label)) ?? facts.find((fact) => /^client$/i.test(fact.label)))?.value ?? '';
+};
+---
+<Base title="Case studies" description="How Agile Minds Collective assembled the right team for a client's milestone, and what came of it." hide={sample}>
+  <header class="top">
+    <h1 class="d top__h in">Case <em>studies</em></h1>
+    <div class="top__side">
+      <p class="soft">{APPROACH.kaleidoscope}</p>
+      {sample && <p class="label sample"><i class="ix ix--right" aria-hidden="true"></i>Samples, made from client quotes on the current site</p>}
+    </div>
+  </header>
+
+  <section class="section section--first" aria-label="All case studies">
+    <Rule label="All case studies" count={String(studies.length).padStart(2, '0')} at={0.24} />
+    {studies.length > 0 ? (
+      <div class="rows rows--wide list">
+        {studies.map((study) => (
+          <a class="row" href={`/case-studies/${study.slug}`}>
+            <Stars disciplines={study.disciplines} size="34px" />
+            <span class="row__t list__t">{study.name}</span>
+            <span class="row__m">{who(study)}</span>
+            <i class="ix ix--left" aria-hidden="true"></i>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="d d--h3 empty">Nothing is published here yet.</p>
+    )}
+  </section>
+
+  <Close />
+</Base>
+
+<style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding: max(28px, calc(var(--u) * 56)) var(--pad) 0;
+  }
+
+  .top__h {
+    font-size: max(72px, calc(var(--u) * 184));
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+
+  .top__side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: max(280px, calc(var(--u) * 430));
+    margin-bottom: 14px;
+    font-size: clamp(16px, calc(var(--u) * 19), 21px);
+  }
+
+  .section--first {
+    padding-top: max(56px, calc(var(--u) * 96));
+  }
+
+  .list {
+    margin-top: max(28px, calc(var(--u) * 48));
+  }
+
+  .list .row {
+    padding: max(20px, calc(var(--u) * 30)) 0;
+  }
+
+  .list :global(.stars) {
+    width: calc(34px * 3.1);
+  }
+
+  .list__t {
+    font-size: max(26px, calc(var(--u) * 44));
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .list .row__m {
+    max-width: 280px;
+  }
+
+  .empty {
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .top__side {
+      width: auto;
+    }
+
+    .list :global(.stars) {
+      width: auto;
+    }
+  }
+</style>

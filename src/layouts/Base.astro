@@ -1,0 +1,42 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/inter';
+import fraunces from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Foot from '../components/Foot.astro';
+import { SITE } from '../site.config.mjs';
+
+// `hide` keeps a page out of search engines: sample pieces must not be indexed as the firm's own.
+const { title, description = SITE.description, hide = false } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.category}`;
+const canonical = new URL(Astro.url.pathname, SITE.canonicalOrigin).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {hide && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:url" content={canonical} />
+    <link rel="preload" href={fraunces} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta name="theme-color" content="#F5F1E8" />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <div class="page">
+      <Nav />
+      <main id="main"><slot /></main>
+      <Foot />
+    </div>
+  </body>
+</html>

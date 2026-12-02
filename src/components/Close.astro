@@ -1,0 +1,53 @@
+---
+// The closing invitation on every page but the home page, which has its own.
+import Action from './Action.astro';
+import { SITE } from '../site.config.mjs';
+---
+<section class="section close" aria-label="Work with us">
+  <div class="scale"></div>
+  <div class="close__in">
+    <h2 class="d close__t">Work <em>with us</em></h2>
+    <div class="close__side">
+      <p class="soft">{SITE.offices}<br /><a class="inlink" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <Action href="/#work" label="Start here" large />
+    </div>
+  </div>
+</section>
+
+<style>
+  .close__in {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .close__t {
+    font-size: max(52px, calc(var(--u) * 104));
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+  }
+
+  .close__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 26px;
+    padding-bottom: 12px;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 860px) {
+    .close__in {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .close__side {
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
+</style>

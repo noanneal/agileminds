@@ -1,0 +1,15 @@
+---
+// A section rule: what this section is, where it sits on the page, and the scale with the index at that place.
+// `at` is a share of the width, 0 to 1. Leave it out for a plain scale.
+const { label, count, at, href, link } = Astro.props;
+---
+<div class="rule">
+  <div class="rule__top label">
+    <span>{label}</span>
+    {href ? <a href={href}>{link}</a> : count && <span class="tn">{count}</span>}
+  </div>
+  <div class="rule__scale" style={at == null ? 'padding-top:0' : `--at:${at}`}>
+    {at != null && <i class="ix" aria-hidden="true"></i>}
+    <div class="scale"></div>
+  </div>
+</div>

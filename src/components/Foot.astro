@@ -1,0 +1,76 @@
+---
+import { SITE } from '../site.config.mjs';
+---
+<footer class="foot">
+  <div class="scale"></div>
+  <div class="foot__in">
+    <div class="foot__brand">
+      <p class="d foot__tag">Strategic by nature.<br />Flexible by design.<br /><em>Results with impact.</em></p>
+      <a href="/"><img src="/img/logo.png" alt={SITE.name} width="693" height="140" loading="lazy" /></a>
+    </div>
+    <div class="foot__links">
+      <nav aria-label="Pages">
+        {SITE.nav.map((link) => <a href={link.href}>{link.label}</a>)}
+        <a href={SITE.linkedin} rel="noopener">LinkedIn</a>
+      </nav>
+      <div class="quiet">
+        <a href="/accessibility-statement">Accessibility Statement</a>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <span>{SITE.offices}</span>
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    padding: max(72px, calc(var(--u) * 110)) var(--pad) 56px;
+  }
+
+  .foot__in {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    margin-top: 48px;
+  }
+
+  .foot__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 26px;
+  }
+
+  .foot__tag {
+    font-size: max(28px, calc(var(--u) * 38));
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .foot__brand img {
+    height: 34px;
+    width: auto;
+  }
+
+  .foot__links {
+    display: flex;
+    gap: max(32px, calc(var(--u) * 80));
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .foot__links nav,
+  .foot__links div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 860px) {
+    .foot__in {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

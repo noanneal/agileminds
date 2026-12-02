@@ -1,0 +1,488 @@
+---
+import Base from '../layouts/Base.astro';
+import Rule from '../components/Rule.astro';
+import Stars from '../components/Stars.astro';
+import Aperture from '../components/Aperture.astro';
+import Action from '../components/Action.astro';
+import Quotes from '../components/Quotes.astro';
+import { DISCIPLINES, PEOPLE, SITE } from '../site.config.mjs';
+import { APPROACH, CLIENT_QUOTES, DIFFERENCE, HERO } from '../data/content.mjs';
+
+const at = (n) => (n - 0.5) / 6;
+---
+<Base>
+  <section class="hero" aria-label="Agile Minds Collective">
+    <div class="hero__copy">
+      <div class="hero__top">
+        <p class="label">{SITE.category}</p>
+        <h1 class="d hero__h in">{HERO.headline}</h1>
+        <p class="d turn hero__turn">{HERO.turn}</p>
+        <Action href="#work" label="Work with us" />
+      </div>
+      <div class="hero__lead">
+        <p class="soft">{HERO.lead}</p>
+        <p class="small quiet">{HERO.note} {SITE.offices}.</p>
+      </div>
+    </div>
+
+    <div class="hero__lens">
+      <svg data-lens-dial class="hero__dial" viewBox="0 0 900 900" aria-hidden="true">
+        <circle cx="450" cy="450" r="432" fill="none" stroke="#1B1A1F" stroke-opacity="0.3" stroke-width="6" stroke-dasharray="1 14.0796" />
+        <circle cx="450" cy="450" r="435" fill="none" stroke="#1B1A1F" stroke-opacity="0.6" stroke-width="12" stroke-dasharray="1.6 340.048" />
+      </svg>
+      <div class="hero__glass">
+        <canvas data-amc-lens data-lens-opts='{"sectors":8}' role="img" aria-label="A kaleidoscope of colored glass in the shapes of the Agile Minds logo, with the logo's star at its center"></canvas>
+      </div>
+      <i class="ix ix--up hero__ix" aria-hidden="true"></i>
+      <p class="hero__hint small quiet">
+      <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 12C5 4 13 1 20 4M20 4l-4.5-.6M20 4l-1.6 4.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span>Drag the lens to turn it</span>
+      <span aria-hidden="true">·</span>
+        <button type="button" data-refocus>Pull focus again</button>
+      </p>
+    </div>
+    <noscript><style>.hero__glass::before{background-image:url(/lens/still.jpg);filter:none;transform:none}.hero__hint{display:none}</style></noscript>
+  </section>
+
+  <section class="section" id="services" aria-labelledby="h-services">
+    <Rule label="What we do" count="02 / 06" at={at(2)} />
+    <div class="split">
+      <div class="split__a">
+        <h2 class="d d--h2" id="h-services">No rigid template. <em>A team mapped to your milestones.</em></h2>
+        <p class="soft">{APPROACH.intro}</p>
+        <a class="tick" href="/services">All services</a>
+      </div>
+      <div class="split__b rows">
+        {DISCIPLINES.map((d) => (
+          <a class="row" href={`/services#${d.slug}`}>
+            <Stars disciplines={[d]} />
+            <span class="row__t">{d.name}</span>
+            <span class="row__m">{d.line}</span>
+            <i class="ix ix--left" aria-hidden="true"></i>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-differ">
+    <Rule label="How we differ" count="03 / 06" at={at(3)} />
+    <h2 class="d d--h2 differ__h" id="h-differ">A one-dimensional PR strategy won’t get you <em>where you need to go.</em></h2>
+    <div class="seam differ">
+      <div class="seam__l label differ__head">Traditional PR agencies</div>
+      <div class="seam__line"></div>
+      <div class="seam__r label differ__head differ__us">The Agile Minds approach</div>
+      {DIFFERENCE.map((pair) => (
+        <>
+          <div class="seam__l differ__cell quiet" data-side="Traditional PR agencies"><span class="d d--row">{pair.them.title}</span><span>{pair.them.text}</span></div>
+          <div class="seam__line"></div>
+          <div class="seam__r differ__cell differ__ours" data-side="The Agile Minds approach"><span class="d d--row">{pair.us.title}</span><span class="soft">{pair.us.text}</span></div>
+        </>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" aria-label="What clients say">
+    <Rule label="What clients say" count="04 / 06" at={at(4)} />
+    <Quotes quotes={CLIENT_QUOTES} />
+  </section>
+
+  <section class="section" id="about" aria-labelledby="h-founders">
+    <Rule label="Who we are" count="05 / 06" at={at(5)} />
+    <h2 class="d d--h2 founders__h" id="h-founders">Meet the founders</h2>
+    <div class="seam founders">
+      {PEOPLE.map((person, i) => (
+        <>
+          {i > 0 && <div class="seam__line"></div>}
+          <a class:list={['founder', i === 0 ? 'founder--l' : 'founder--r']} href="/about">
+            <Aperture image={person.photo} label={person.name} side={i === 0 ? 'left' : 'right'} focus={person.focus} zoom={person.zoom} size="max(150px, calc(var(--u) * 236))" small />
+            <span class="founder__text">
+              <span class="d founder__name">{person.name}</span>
+              <span class="small quiet">{person.role}</span>
+              <span class="soft founder__bio">{person.short}</span>
+            </span>
+          </a>
+        </>
+      ))}
+    </div>
+    <p class="soft founders__after">Around them, a global Collective of 40+ strategic and creative thinkers who understand both the brief and the boardroom. <a class="tick" href="/collective">Meet the Collective</a></p>
+  </section>
+
+  <section class="section" id="work" aria-labelledby="h-work">
+    <Rule label="Start here" count="06 / 06" at={at(6)} />
+    <div class="work">
+      <h2 class="d work__h" id="h-work">Work <em>with us</em></h2>
+      <div class="work__side">
+        <a class="d work__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <p class="soft">{SITE.offices}</p>
+        <Action href={`mailto:${SITE.email}`} label="Write to us" large />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const canvas = document.querySelector('canvas[data-amc-lens]');
+  const glass = canvas?.parentElement;
+
+  if (canvas && glass) {
+    const start = async () => {
+      try {
+        const { mount } = await import('../lens/lens.js');
+        const lens = mount(canvas);
+        if (!lens) throw new Error(canvas.dataset.lensError || 'The lens could not start');
+        glass.dataset.live = '';
+        document.querySelector('[data-refocus]')?.addEventListener('click', () => lens.refocus());
+      } catch {
+        glass.dataset.still = '';
+      }
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 });
+    else setTimeout(start, 200);
+  }
+
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    min-height: calc(var(--u) * 970);
+  }
+
+  .hero__copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    width: calc(var(--u) * 560);
+    margin-left: var(--pad);
+    padding: calc(var(--u) * 90) 0 calc(var(--u) * 70);
+    pointer-events: none;
+  }
+
+  .hero__copy > * {
+    pointer-events: auto;
+  }
+
+  .hero__top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: max(16px, calc(var(--u) * 26));
+  }
+
+  .hero__h {
+    max-width: calc(var(--u) * 520);
+    font-size: max(52px, calc(var(--u) * 112));
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+
+  .hero__turn {
+    font-size: max(28px, calc(var(--u) * 46));
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+  }
+
+  .hero__lead {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: max(280px, calc(var(--u) * 400));
+    font-size: clamp(16px, calc(var(--u) * 18), 20px);
+  }
+
+  .hero__lens {
+    position: absolute;
+    left: calc(var(--u) * 540);
+    top: calc(var(--u) * -10);
+    width: calc(var(--u) * 900);
+    height: calc(var(--u) * 900);
+  }
+
+  .hero__dial {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+  }
+
+  .hero__glass {
+    position: absolute;
+    inset: 4.444%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #ede8f4;
+    box-shadow: 0 0 0 1px rgba(27, 26, 31, 0.1), 0 60px 90px -40px rgba(60, 40, 96, 0.42), 0 22px 40px -22px rgba(60, 40, 96, 0.28);
+  }
+
+  .hero__glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url(/lens/still-small.jpg) center / cover no-repeat;
+    filter: blur(16px);
+    transform: scale(1.12);
+  }
+
+  .hero__glass[data-still]::before {
+    background-image: url(/lens/still.jpg);
+    filter: none;
+    transform: none;
+  }
+
+  .hero__glass canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+  }
+
+  .hero__glass[data-live] canvas {
+    opacity: 1;
+  }
+
+  .hero__ix {
+    position: absolute;
+    left: calc(50% - 7px);
+    bottom: calc(var(--u) * -4);
+    width: 14px;
+    height: 10px;
+  }
+
+  .hero__hint {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 12px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .hero__hint button {
+    padding: 12px 0;
+    border: 0;
+    background: none;
+    color: var(--violet);
+    cursor: pointer;
+  }
+
+  .hero__glass[data-still] ~ .hero__ix,
+  .hero__glass[data-still] ~ .hero__hint {
+    display: none;
+  }
+
+  .differ__h {
+    max-width: calc(var(--u) * 980);
+    margin: max(36px, calc(var(--u) * 64)) auto max(36px, calc(var(--u) * 70));
+    text-align: center;
+  }
+
+  .differ__head {
+    padding-bottom: 30px;
+  }
+
+  .differ__us {
+    color: var(--violet);
+  }
+
+  .differ__cell {
+    gap: 8px;
+    padding: 22px 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .differ__cell > span:last-child {
+    max-width: 440px;
+  }
+
+  .d--row {
+    font-size: max(24px, calc(var(--u) * 32));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .founders__h {
+    margin: max(36px, calc(var(--u) * 64)) 0;
+    text-align: center;
+  }
+
+  .founder {
+    display: flex;
+    align-items: center;
+    gap: max(18px, calc(var(--u) * 30));
+    color: var(--ink);
+  }
+
+  .founder:hover {
+    color: var(--ink);
+  }
+
+  .founder--l {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .founder__text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .founder--l .founder__text {
+    align-items: flex-end;
+  }
+
+  .founder__name {
+    font-size: max(26px, calc(var(--u) * 36));
+    letter-spacing: -0.02em;
+  }
+
+  .founder:hover .founder__name {
+    color: var(--violet);
+  }
+
+  .founder__bio {
+    max-width: 300px;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .founders__after {
+    max-width: 640px;
+    margin: max(40px, calc(var(--u) * 70)) auto 0;
+    text-align: center;
+    line-height: 1.9;
+  }
+
+  .work {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .work__h {
+    font-size: max(60px, calc(var(--u) * 150));
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+  }
+
+  .work__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 22px;
+    padding-bottom: calc(var(--u) * 16);
+    text-align: right;
+  }
+
+  .work__mail {
+    font-size: max(22px, calc(var(--u) * 36));
+    letter-spacing: -0.02em;
+    color: var(--violet);
+    border-bottom: 1px solid rgba(99, 48, 137, 0.45);
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      flex-direction: column;
+      min-height: 0;
+      padding: 0 var(--pad);
+    }
+
+    .hero__copy {
+      display: contents;
+    }
+
+    .hero__top {
+      order: 1;
+      padding-top: 28px;
+    }
+
+    .hero__lens {
+      order: 2;
+      position: relative;
+      left: auto;
+      top: auto;
+      width: min(100%, 520px);
+      height: auto;
+      aspect-ratio: 1;
+      margin: 28px auto 0;
+    }
+
+    .hero__h {
+      max-width: none;
+    }
+
+    .hero__lead {
+      order: 3;
+      width: auto;
+      margin-top: 64px;
+    }
+
+    .founder,
+    .founder--l {
+      flex-direction: row;
+      text-align: left;
+      padding: 16px 0;
+    }
+
+    .founder--l .founder__text {
+      align-items: flex-start;
+    }
+
+    .differ__head {
+      display: none;
+    }
+
+    .differ__cell {
+      padding: 22px 0 6px;
+      border-top: 1px solid var(--line);
+    }
+
+    .differ__cell::before {
+      content: attr(data-side);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .differ__ours {
+      padding: 12px 0 26px;
+      border-top: 0;
+    }
+
+    .differ__ours::before {
+      color: var(--violet);
+    }
+
+    .differ__cell.seam__l .d--row {
+      font-size: 20px;
+    }
+
+    .work {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .work__side {
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
+
+</style>

@@ -1,0 +1,423 @@
+---
+// One piece on In focus, rendered on request from the NOAN asset whose title makes this address.
+import Base from '../../layouts/Base.astro';
+import Rule from '../../components/Rule.astro';
+import Stars from '../../components/Stars.astro';
+import Aperture from '../../components/Aperture.astro';
+import Close from '../../components/Close.astro';
+import { formatDay, titleHtml } from '../../lib/entries.mjs';
+import { contentsOf, renderMarkdown } from '../../lib/markdown.mjs';
+import { getPieces, keepBriefly } from '../../lib/noan.mjs';
+import { SITE } from '../../site.config.mjs';
+
+export const prerender = false;
+
+const pieces = await getPieces();
+const piece = pieces.find((item) => item.slug === Astro.params.slug);
+if (piece) keepBriefly(Astro.response);
+else Astro.response.status = 404;
+
+const contents = piece ? contentsOf(piece.text) : [];
+const others = pieces.filter((item) => item !== piece);
+
+// Keep reading: one more piece for each discipline this one carries, then the newest of the rest.
+const more = [];
+for (const discipline of piece?.disciplines ?? []) {
+  const match = others.find((item) => item.disciplines.includes(discipline) && !more.some((m) => m.piece === item));
+  if (match) more.push({ piece: match, discipline, label: `More in ${discipline.name}` });
+}
+for (const item of others) {
+  if (more.length >= 2) break;
+  if (!more.some((m) => m.piece === item)) more.push({ piece: item, discipline: item.disciplines[0], label: 'Also in focus' });
+}
+const pair = more.slice(0, 2);
+const shareUrl = piece ? new URL(`/in-focus/${piece.slug}`, SITE.canonicalOrigin).href : '';
+---
+{piece ? (
+  <Base title={piece.name} description={piece.summary || undefined} hide={piece.sample}>
+    <div class="progress" data-progress>
+      <div class="rule__top label">
+        <a class="progress__back" href="/in-focus"><i class="ix ix--left" aria-hidden="true"></i>In focus</a>
+        <span>{piece.sample && 'Sample piece · '}{piece.minutes} min read</span>
+      </div>
+      <div class="rule__scale" style="--at:0" role="img" aria-label="How far through the piece you are"><i class="ix" aria-hidden="true"></i><div class="scale"></div></div>
+    </div>
+
+    <header class="head">
+      <Aperture class="head__lens" image={`/lens/${piece.disciplines[0]?.glass ?? 'purple'}.jpg`} label="A kaleidoscope view in colored glass" size="max(180px, calc(var(--u) * 340))" />
+      <div class="head__text">
+        <p class="label head__meta">
+          <Stars disciplines={piece.disciplines} size="34px" />
+          {piece.disciplines.length > 0 && <span>{piece.disciplines.map((d, i) => <>{i > 0 && ' · '}<a href={`/services#${d.slug}`}>{d.name}</a></>)}</span>}
+          <span class="head__date">{formatDay(piece.date)}</span>
+        </p>
+        <h1 class="d d--h1 d--block in" set:html={titleHtml(piece.title)} />
+        {piece.summary && <p class="soft head__sum">{piece.summary}</p>}
+        {piece.people.length > 0 && (
+          <p class="by">
+            <span class="by__faces">{piece.people.map((person) => <span role="img" aria-label={person.name} style={`background-image:url(${person.photo});background-position:${person.focus};background-size:${person.zoom}`}></span>)}</span>
+            <span class="by__names">
+              <span>{piece.people.map((person) => person.name).join(' and ')}</span>
+              {piece.people.length === 1 && <span class="quiet">{piece.people[0].role}</span>}
+            </span>
+          </p>
+        )}
+      </div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        {contents.length > 1 && (
+          <nav class="toc" aria-label="In this piece" data-toc>
+            <span class="label">In this piece</span>
+            {contents.map((item, i) => <a href={`#${item.id}`} aria-current={i === 0 ? 'true' : undefined}><i class="ix ix--right" aria-hidden="true"></i>{item.title}</a>)}
+          </nav>
+        )}
+        <div class="share">
+          <span class="label">Share</span>
+          <a class="tick" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} rel="noopener">LinkedIn</a>
+          <button type="button" class="tick" data-copy={shareUrl}>Copy link</button>
+        </div>
+      </aside>
+      <article class="prose" data-article>
+        <Fragment set:html={renderMarkdown(piece.text)} />
+        <Stars disciplines={piece.disciplines} />
+      </article>
+    </div>
+
+    {pair.length > 0 && (
+      <section class="section" aria-label="Keep reading">
+        <Rule label="Keep reading" href="/in-focus" link="All pieces" />
+        <div class:list={['more', { seam: pair.length === 2 }]}>
+          {pair.map((item, i) => (
+            <>
+              {i > 0 && <div class="seam__line"></div>}
+              <a class:list={['more__one', pair.length === 2 && i === 0 ? 'seam__l' : 'seam__r']} href={`/in-focus/${item.piece.slug}`}>
+                <span class="label more__label">{item.discipline && <Stars disciplines={[item.discipline]} />}{item.label}</span>
+                <span class="d d--h3">{item.piece.name}</span>
+                <span class="small quiet">{formatDay(item.piece.date)} · {item.piece.minutes} min</span>
+              </a>
+            </>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <Close />
+  </Base>
+) : (
+  <Base title="Not found" hide>
+    <section class="section">
+      <Rule label="In focus" />
+      <h1 class="d d--h1 missing">This piece <em>is not here</em></h1>
+      <p class="soft missing__p">It may have been renamed or taken down. <a class="tick" href="/in-focus">All pieces</a></p>
+    </section>
+    <Close />
+  </Base>
+)}
+
+<script>
+  const bar = document.querySelector('[data-progress] .rule__scale');
+  const article = document.querySelector('[data-article]');
+  const links = [...document.querySelectorAll('[data-toc] a')];
+
+  if (bar && article) {
+    const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    const update = () => {
+      const box = article.getBoundingClientRect();
+      const span = Math.max(box.height - window.innerHeight * 0.6, 1);
+      const done = Math.min(Math.max((window.innerHeight * 0.4 - box.top) / span, 0), 1);
+      bar.style.setProperty('--at', done.toFixed(3));
+      let current = 0;
+      headings.forEach((heading, i) => {
+        if (heading && heading.getBoundingClientRect().top < window.innerHeight * 0.45) current = i;
+      });
+      links.forEach((link, i) => (i === current ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  const copy = document.querySelector('[data-copy]');
+  copy?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy ?? location.href);
+      copy.textContent = 'Link copied';
+    } catch {
+      copy.textContent = 'Copy it from the address bar';
+    }
+  });
+</script>
+
+<style>
+  .progress {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px var(--pad) 10px;
+    background: linear-gradient(var(--paper) 78%, rgba(245, 241, 232, 0));
+  }
+
+  .progress__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress .ix {
+    transition: none;
+  }
+
+  .head {
+    display: flex;
+    align-items: flex-start;
+    gap: max(24px, calc(var(--u) * 60));
+    padding: max(32px, calc(var(--u) * 56)) var(--pad) 0;
+  }
+
+  .head__text {
+    display: flex;
+    flex-direction: column;
+    gap: max(20px, calc(var(--u) * 32));
+    min-width: 0;
+    padding-top: calc(var(--u) * 14);
+  }
+
+  .head__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .head__date {
+    color: var(--ink);
+  }
+
+  .head__sum {
+    font-size: clamp(18px, calc(var(--u) * 22), 25px);
+    line-height: 1.5;
+  }
+
+  .by {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .by__faces {
+    display: flex;
+  }
+
+  .by__faces span {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #dde3e6 center / cover no-repeat;
+    box-shadow: 0 0 0 2px var(--paper), 0 10px 14px -9px rgba(60, 40, 96, 0.5);
+  }
+
+  .by__faces span + span {
+    margin-left: -12px;
+  }
+
+  .by__names {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .by__names .quiet {
+    font-size: 13px;
+  }
+
+  .body {
+    display: flex;
+    align-items: flex-start;
+    gap: max(24px, calc(var(--u) * 60));
+    padding: max(48px, calc(var(--u) * 104)) var(--pad) 0;
+  }
+
+  .side {
+    position: sticky;
+    top: 96px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+    width: max(180px, calc(var(--u) * 340));
+    padding-top: 8px;
+    font-size: 15px;
+  }
+
+  .toc {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .toc .label {
+    padding-bottom: 12px;
+  }
+
+  .toc a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    color: var(--quiet);
+  }
+
+  .toc a:hover,
+  .toc a[aria-current] {
+    color: var(--ink);
+  }
+
+  .toc .ix {
+    opacity: 0;
+  }
+
+  .toc a[aria-current] .ix {
+    opacity: 1;
+  }
+
+  .share {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-left: 18px;
+  }
+
+  .share button {
+    border: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    background-color: transparent;
+    cursor: pointer;
+  }
+
+  .share button:hover {
+    color: var(--violet);
+  }
+
+  .prose {
+    width: calc(var(--u) * 720);
+    min-width: 0;
+  }
+
+  .prose > :global(p:first-child) {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: max(22px, calc(var(--u) * 31));
+    line-height: 1.3;
+    letter-spacing: -0.014em;
+    color: var(--ink);
+  }
+
+  .prose > :global(.pull) {
+    width: calc(var(--u) * 960);
+    max-width: calc(100vw - var(--pad) * 2);
+  }
+
+  .prose > :global(.pull)::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--u) * -34);
+    top: 0.42em;
+    width: 12px;
+    height: 18px;
+    background: var(--violet);
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
+  }
+
+  .prose > :global(.stars) {
+    margin-top: 48px;
+  }
+
+  .more {
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .more__one {
+    gap: 12px;
+    padding: 8px 0;
+    color: var(--ink);
+    transition: opacity 0.3s, filter 0.3s;
+  }
+
+  .more__one:hover {
+    color: var(--ink);
+  }
+
+  .more__one .d {
+    max-width: 520px;
+  }
+
+  .more__one:hover .d {
+    color: var(--violet);
+  }
+
+  .more__label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .seam__l .more__label {
+    flex-direction: row-reverse;
+  }
+
+  .missing {
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .missing__p {
+    margin-top: 28px;
+    line-height: 2;
+  }
+
+  @media (max-width: 860px) {
+    .head,
+    .body {
+      flex-direction: column;
+    }
+
+    .side {
+      position: static;
+      width: auto;
+    }
+
+    .toc {
+      display: none;
+    }
+
+    .share {
+      flex-direction: row;
+      padding-left: 0;
+      gap: 20px;
+    }
+
+    .prose {
+      width: auto;
+    }
+
+    .prose > :global(.pull)::before {
+      display: none;
+    }
+
+    .more__one {
+      padding: 16px 0;
+    }
+
+    .seam__l .more__label {
+      flex-direction: row;
+    }
+  }
+</style>

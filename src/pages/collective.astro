@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import Rule from '../components/Rule.astro';
+import Quotes from '../components/Quotes.astro';
+import Close from '../components/Close.astro';
+import { APPROACH, COLLECTIVE } from '../data/content.mjs';
+---
+<Base title="The Collective" description="A global Collective of 40+ strategic and creative thinkers: former in-house executives and agency leaders who understand both the brief and the boardroom.">
+  <header class="top">
+    <h1 class="d top__h in">The <em>Collective</em></h1>
+    <p class="soft top__side">{COLLECTIVE.intro[0]}</p>
+  </header>
+
+  <section class="section" aria-label="How the Collective works">
+    <Rule label="How it works" count="01 / 03" at={1 / 6} />
+    <div class="how">
+      <p class="d how__n">40+</p>
+      <div class="how__t">
+        <p class="d d--h3">{COLLECTIVE.intro[1].replace(/ to true integration and execution\.$/, '')} <em>to true integration and execution.</em></p>
+        <p class="soft">{APPROACH.kaleidoscope}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="The minds in the Collective">
+    <Rule label="The minds in our Collective" count="02 / 03" at={0.5} />
+    <div class="rows minds">
+      {COLLECTIVE.minds.map((mind) => (
+        <div class="row mind">
+          <span class="stars stars--one" aria-hidden="true"><img src={`/glass/${mind.glass}.png`} alt="" width="320" height="320" loading="lazy" /></span>
+          <h2 class="row__t mind__name">{mind.name}</h2>
+          <p class="label mind__field">{mind.field}</p>
+          <p class="soft mind__does">{mind.does}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" aria-label="What members say">
+    <Rule label="From inside the Collective" count="03 / 03" at={5 / 6} />
+    <Quotes quotes={COLLECTIVE.quotes} small />
+  </section>
+
+  <Close />
+</Base>
+
+<style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding: max(28px, calc(var(--u) * 56)) var(--pad) 0;
+  }
+
+  .top__h {
+    font-size: max(60px, calc(var(--u) * 168));
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .top__side {
+    width: max(280px, calc(var(--u) * 470));
+    margin-bottom: 14px;
+    font-size: clamp(16px, calc(var(--u) * 19), 21px);
+  }
+
+  .how {
+    display: flex;
+    align-items: center;
+    gap: max(28px, calc(var(--u) * 100));
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .how__n {
+    font-size: max(110px, calc(var(--u) * 260));
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+  }
+
+  .how__t {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 760px;
+  }
+
+  .how__t .soft {
+    max-width: 560px;
+  }
+
+  .minds {
+    margin-top: max(28px, calc(var(--u) * 48));
+  }
+
+  .mind {
+    align-items: baseline;
+    padding: max(18px, calc(var(--u) * 26)) 0;
+  }
+
+  .mind .stars {
+    align-self: center;
+  }
+
+  .mind__name {
+    flex: 0 0 calc(var(--u) * 390);
+  }
+
+  .mind__field {
+    flex: 0 0 calc(var(--u) * 270);
+    padding-right: 16px;
+  }
+
+  .mind__does {
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 860px) {
+    .top,
+    .how {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .top__side {
+      width: auto;
+    }
+
+    .mind__name,
+    .mind__field,
+    .mind__does {
+      flex: 0 0 100%;
+    }
+
+    .mind__name {
+      flex-basis: 70%;
+    }
+  }
+</style>

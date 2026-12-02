@@ -1,0 +1,287 @@
+---
+// In focus, the blog. Rendered on request, so an asset tagged in NOAN shows here without a deploy.
+import Base from '../../layouts/Base.astro';
+import Rule from '../../components/Rule.astro';
+import Stars from '../../components/Stars.astro';
+import Aperture from '../../components/Aperture.astro';
+import Close from '../../components/Close.astro';
+import { formatDay, titleHtml } from '../../lib/entries.mjs';
+import { getPieces, keepBriefly } from '../../lib/noan.mjs';
+import { DISCIPLINES } from '../../site.config.mjs';
+
+export const prerender = false;
+
+const pieces = await getPieces();
+keepBriefly(Astro.response);
+
+const [lead, ...rest] = pieces;
+const sample = pieces.some((piece) => piece.sample);
+const filters = DISCIPLINES.filter((d) => rest.some((piece) => piece.disciplines.includes(d)));
+const shortNames = (piece) => piece.disciplines.map((d) => d.short).join(', ');
+---
+<Base title="In focus" description="Thinking on strategic communications and public relations, from people who have worked on both sides of the table." hide={sample}>
+  <header class="top">
+    <h1 class="d top__h in">In <em>focus</em></h1>
+    <div class="top__side">
+      <p class="soft">Thinking on strategic communications and public relations, from people who have worked on both sides of the table.</p>
+      {sample && <p class="label sample"><i class="ix ix--right" aria-hidden="true"></i>Sample pieces, made from lines on the current site</p>}
+    </div>
+  </header>
+
+  {lead ? (
+    <section class="section section--first" aria-label="Latest">
+      <Rule label="Latest" count={rest.length ? '01 / 02' : '01 / 01'} at={0.24} />
+      <a class="lead" href={`/in-focus/${lead.slug}`}>
+        <div class="lead__text">
+          <p class="label lead__meta">
+            <Stars disciplines={lead.disciplines} size="34px" />
+            <span>{lead.disciplines.map((d) => d.name).join(' · ')}</span>
+            <span class="lead__date">{formatDay(lead.date)}</span>
+          </p>
+          <h2 class="d d--block lead__h in" set:html={titleHtml(lead.title)} />
+          {lead.summary && <p class="soft lead__sum">{lead.summary}</p>}
+          <p class="lead__go"><span class="tick">Read the piece</span><span class="small quiet">{lead.minutes} min read</span></p>
+        </div>
+        <Aperture class="lead__lens" image={`/lens/${lead.disciplines[0]?.glass ?? 'purple'}.jpg`} label="A kaleidoscope view in colored glass" size="max(240px, calc(var(--u) * 520))" index />
+      </a>
+    </section>
+  ) : (
+    <section class="section section--first">
+      <Rule label="In focus" />
+      <p class="d d--h3 empty">Nothing is published here yet.</p>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="section" aria-label="All pieces">
+      <Rule label="All pieces" count="02 / 02" at={0.76} />
+      {filters.length > 1 && (
+        <div class="pick">
+          <div class="pick__set" role="group" aria-label="Show one discipline" data-pick>
+            <button type="button" class="pick__f" aria-pressed="true" data-d=""><img src="/glass/clear.png" alt="" width="320" height="320" /><span>All</span><i class="ix ix--up ix--sm" aria-hidden="true"></i></button>
+            {filters.map((d) => (
+              <button type="button" class="pick__f" aria-pressed="false" data-d={d.slug} data-name={d.name}><img src={`/glass/${d.glass}.png`} alt="" width="320" height="320" /><span>{d.short}</span><i class="ix ix--up ix--sm" aria-hidden="true"></i></button>
+            ))}
+          </div>
+          <p class="d turn pick__now" aria-live="polite" data-now>All disciplines</p>
+        </div>
+      )}
+      <div class="rows rows--wide list" data-list>
+        {rest.map((piece) => (
+          <a class="row" href={`/in-focus/${piece.slug}`} data-d={piece.disciplines.map((d) => d.slug).join(' ')}>
+            <span class="row__date">{formatDay(piece.date)}</span>
+            <Stars disciplines={piece.disciplines} />
+            <span class="row__t">{piece.name}</span>
+            <span class="row__m">{[shortNames(piece), `${piece.minutes} min`].filter(Boolean).join(' · ')}</span>
+            <i class="ix ix--left" aria-hidden="true"></i>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <Close />
+</Base>
+
+<script>
+  const set = document.querySelector('[data-pick]');
+  const list = document.querySelector('[data-list]');
+  const now = document.querySelector('[data-now]');
+
+  set?.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('button') : null;
+    if (!button || !list) return;
+    const chosen = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.d ?? '';
+    set.querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String((other.dataset.d ?? '') === chosen)));
+    list.querySelectorAll('.row').forEach((row) => {
+      row.classList.toggle('off', chosen !== '' && !(row.dataset.d ?? '').split(' ').includes(chosen));
+    });
+    if (now) now.textContent = chosen ? (button.dataset.name ?? '') : 'All disciplines';
+  });
+</script>
+
+<style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding: max(28px, calc(var(--u) * 56)) var(--pad) 0;
+  }
+
+  .top__h {
+    font-size: max(84px, calc(var(--u) * 184));
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+
+  .top__side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: max(280px, calc(var(--u) * 430));
+    margin-bottom: 14px;
+    font-size: clamp(16px, calc(var(--u) * 19), 21px);
+  }
+
+  .section--first {
+    padding-top: max(56px, calc(var(--u) * 96));
+  }
+
+  .lead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: max(32px, calc(var(--u) * 56));
+    color: var(--ink);
+  }
+
+  .lead:hover {
+    color: var(--ink);
+  }
+
+  .lead__text {
+    display: flex;
+    flex-direction: column;
+    gap: max(20px, calc(var(--u) * 30));
+    width: calc(var(--u) * 770);
+  }
+
+  .lead__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .lead__date {
+    color: var(--ink);
+  }
+
+  .lead__h {
+    font-size: max(40px, calc(var(--u) * 78));
+    line-height: 1;
+    letter-spacing: -0.032em;
+  }
+
+  .lead__sum {
+    max-width: 560px;
+    font-size: clamp(16px, calc(var(--u) * 19), 21px);
+  }
+
+  .lead__go {
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+  }
+
+  .lead__lens {
+    margin-right: calc(var(--u) * 6);
+  }
+
+  .lead__lens :global(.ap__glass) {
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .lead:hover .lead__lens :global(.ap__glass) {
+    transform: rotate(22.5deg);
+  }
+
+  .empty {
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .pick {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: max(28px, calc(var(--u) * 48));
+  }
+
+  .pick__set {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px max(10px, calc(var(--u) * 22));
+  }
+
+  .pick__f {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 44px;
+    padding: 4px 2px 0;
+    border: 0;
+    background: none;
+    font-size: 13px;
+    color: var(--quiet);
+    cursor: pointer;
+  }
+
+  .pick__f img {
+    width: 30px;
+    mix-blend-mode: multiply;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .pick__f:hover,
+  .pick__f[aria-pressed='true'] {
+    color: var(--ink);
+  }
+
+  .pick__f:hover img {
+    transform: rotate(45deg);
+  }
+
+  .pick__f .ix {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .pick__f[aria-pressed='true'] .ix {
+    opacity: 1;
+  }
+
+  .pick__now {
+    margin-bottom: 14px;
+    font-size: max(20px, calc(var(--u) * 26));
+    letter-spacing: -0.01em;
+  }
+
+  .list {
+    margin-top: 30px;
+  }
+
+  @media (max-width: 860px) {
+    .top,
+    .lead,
+    .pick {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .top__side,
+    .lead__text {
+      width: auto;
+    }
+
+    .lead__lens {
+      align-self: center;
+      margin: 8px 0 0;
+    }
+
+    .pick__now {
+      margin-bottom: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lead__lens :global(.ap__glass),
+    .pick__f img {
+      transition: none;
+    }
+  }
+</style>

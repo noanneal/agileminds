@@ -1,0 +1,5 @@
+---
+// The main action: words and an aperture holding the amber star.
+const { href, label, large = false } = Astro.props;
+---
+<a class:list={['act', { 'act--lg': large }]} href={href}>{label}<span class="act__well"><img src="/glass/amber.png" alt="" width="320" height="320" /></span></a>

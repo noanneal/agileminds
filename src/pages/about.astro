@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Rule from '../components/Rule.astro';
+import Aperture from '../components/Aperture.astro';
+import Close from '../components/Close.astro';
+import { PEOPLE } from '../site.config.mjs';
+import { FOUNDERS } from '../data/content.mjs';
+
+const founders = PEOPLE.map((person) => ({ ...person, bio: FOUNDERS.find((founder) => founder.name === person.name)?.bio ?? [] }));
+---
+<Base title="About" description="Agile Minds Collective is a boutique, women-owned and led strategic communications consultancy founded by Tara Baumgarten and Jodi Sorensen.">
+  <header class="top">
+    <h1 class="d top__h in">Flexible <em>by design.</em></h1>
+    <p class="soft top__side">A boutique women-owned and led strategic communications consultancy.</p>
+  </header>
+
+  <section class="section" aria-label="The founders">
+    <Rule label="The founders" count="01 / 02" at={0.25} />
+    <div class="seam pair">
+      {founders.map((person, i) => (
+        <>
+          {i > 0 && <div class="seam__line"></div>}
+          <div class:list={['person', i === 0 ? 'seam__l' : 'seam__r']}>
+            <Aperture image={person.photo} label={person.name} side={i === 0 ? 'left' : 'right'} focus={person.focus} zoom={person.zoom} size="max(200px, calc(var(--u) * 340))" />
+            <h2 class="d d--h2">{person.name}</h2>
+            <p class="label">{person.role}</p>
+            <div class="person__bio soft">{person.bio.map((paragraph) => <p>{paragraph}</p>)}</div>
+          </div>
+        </>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" aria-label="The Collective">
+    <Rule label="Around them" count="02 / 02" at={0.75} />
+    <div class="around">
+      <p class="d around__n">40+</p>
+      <div class="around__t">
+        <p class="d d--h3">Strategic and creative thinkers who understand both <em>the brief and the boardroom.</em></p>
+        <a class="tick" href="/collective">Meet the Collective</a>
+      </div>
+    </div>
+  </section>
+
+  <Close />
+</Base>
+
+<style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding: max(28px, calc(var(--u) * 56)) var(--pad) 0;
+  }
+
+  .top__h {
+    font-size: max(60px, calc(var(--u) * 168));
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .top__side {
+    width: max(240px, calc(var(--u) * 360));
+    margin-bottom: 14px;
+    font-size: clamp(16px, calc(var(--u) * 19), 21px);
+  }
+
+  .pair {
+    margin-top: max(36px, calc(var(--u) * 72));
+  }
+
+  .person {
+    gap: 14px;
+  }
+
+  .person :global(.ap) {
+    margin-bottom: 18px;
+  }
+
+  .person__bio {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1em;
+    max-width: 540px;
+    margin-top: 14px;
+    text-align: left;
+  }
+
+  .around {
+    display: flex;
+    align-items: center;
+    gap: max(28px, calc(var(--u) * 100));
+    margin-top: max(36px, calc(var(--u) * 64));
+  }
+
+  .around__n {
+    font-size: max(110px, calc(var(--u) * 260));
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+  }
+
+  .around__t {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 30px;
+    max-width: 720px;
+  }
+
+  @media (max-width: 860px) {
+    .top,
+    .around {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .top__side {
+      width: auto;
+    }
+
+    .person {
+      padding: 24px 0;
+    }
+  }
+</style>

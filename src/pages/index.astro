@@ -34,14 +34,8 @@ const at = (n) => (n - 0.5) / 6;
         <canvas data-amc-lens data-lens-opts='{"sectors":8}' role="img" aria-label="A kaleidoscope of colored glass in the shapes of the Agile Minds logo, with the logo's star at its center"></canvas>
       </div>
       <i class="ix ix--up hero__ix" aria-hidden="true"></i>
-      <p class="hero__hint small quiet">
-      <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 12C5 4 13 1 20 4M20 4l-4.5-.6M20 4l-1.6 4.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      <span>Drag the lens to turn it</span>
-      <span aria-hidden="true">·</span>
-        <button type="button" data-refocus>Pull focus again</button>
-      </p>
     </div>
-    <noscript><style>.hero__glass::before{background-image:url(/lens/still.jpg);filter:none;transform:none}.hero__hint{display:none}</style></noscript>
+    <noscript><style>.hero__glass::before{background-image:url(/lens/still.jpg);filter:none;transform:none}</style></noscript>
   </section>
 
   <section class="section" id="services" aria-labelledby="h-services">
@@ -129,10 +123,8 @@ const at = (n) => (n - 0.5) / 6;
     const start = async () => {
       try {
         const { mount } = await import('../lens/lens.js');
-        const lens = mount(canvas);
-        if (!lens) throw new Error(canvas.dataset.lensError || 'The lens could not start');
+        if (!mount(canvas)) throw new Error(canvas.dataset.lensError || 'The lens could not start');
         glass.dataset.live = '';
-        document.querySelector('[data-refocus]')?.addEventListener('click', () => lens.refocus());
       } catch {
         glass.dataset.still = '';
       }
@@ -147,7 +139,7 @@ const at = (n) => (n - 0.5) / 6;
   .hero {
     position: relative;
     display: flex;
-    min-height: calc(var(--u) * 970);
+    min-height: calc(var(--u) * 940);
   }
 
   .hero__copy {
@@ -257,28 +249,7 @@ const at = (n) => (n - 0.5) / 6;
     height: 10px;
   }
 
-  .hero__hint {
-    position: absolute;
-    left: 50%;
-    top: calc(100% + 12px);
-    transform: translateX(-50%);
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-  }
-
-  .hero__hint button {
-    padding: 12px 0;
-    border: 0;
-    background: none;
-    color: var(--violet);
-    cursor: pointer;
-  }
-
-  .hero__glass[data-still] ~ .hero__ix,
-  .hero__glass[data-still] ~ .hero__hint {
+  .hero__glass[data-still] ~ .hero__ix {
     display: none;
   }
 
@@ -431,7 +402,7 @@ const at = (n) => (n - 0.5) / 6;
     .hero__lead {
       order: 3;
       width: auto;
-      margin-top: 64px;
+      margin-top: 36px;
     }
 
     .founder,

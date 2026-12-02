@@ -33,6 +33,7 @@ Node 20. The Netlify adapter is only added for a build, so `npm run dev` does no
 - `src/lens/lens.js`: the live kaleidoscope in the home page hero (three.js). It runs there and nowhere else.
 - `src/styles/global.css`: the design system. Paper for every ground, ink for every word, violet as the one accent. Every other brand color appears only as glass.
 - `public/glass`, `public/lens`: glass stars and lens stills, rendered from the lens itself, one per discipline.
+- `art/og.html`: the picture shown when a page is shared. `art/og.sh` renders it to `public/og.jpg`.
 
 ## Connecting NOAN
 
@@ -71,4 +72,3 @@ Pages are rendered on request and kept by Netlify's CDN for five minutes, so a n
 
 - A contact form. "Work with us" opens an email until there is a workspace to write enquiries to.
 - A privacy policy and terms. The old site carried placeholder text for both.
-- A sharing image for social posts.

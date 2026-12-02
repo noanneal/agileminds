@@ -20,7 +20,7 @@ npm run build
 npm test
 ```
 
-Node 20. The Netlify adapter is only added for a build, so `npm run dev` does not depend on Netlify.
+Node 22 (22.23.4 or newer). The Netlify adapter is only added for a build, so `npm run dev` does not depend on Netlify.
 
 ## What is where
 

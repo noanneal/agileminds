@@ -8,6 +8,8 @@ export const SITE = {
   description: 'A senior-led strategic communications and public relations consultancy. Your story has many facets. We bring them into focus.',
   // Netlify sets URL to the site's main address on every build.
   canonicalOrigin: process.env.URL || 'http://localhost:4321',
+  // The picture shown when a page is shared. Its source is art/og.html.
+  shareImage: { src: '/og.jpg', width: 1200, height: 630, alt: 'Agile Minds Collective. Your story has many facets. We bring them into focus.' },
   email: 'hello@agilemindscollective.com',
   offices: 'New York | Chicago',
   linkedin: 'https://www.linkedin.com/company/agile-minds-collective',
